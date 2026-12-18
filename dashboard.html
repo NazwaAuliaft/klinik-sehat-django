@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-speedometer2"></i> Dashboard</h4>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-bg-primary shadow-sm"><div class="card-body d-flex justify-content-between align-items-center">
+      <div><div>Total Pasien</div><div class="display-6">{{ total_pasien }}</div></div>
+      <i class="bi bi-people stat-icon"></i>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success shadow-sm"><div class="card-body d-flex justify-content-between align-items-center">
+      <div><div>Dokter Aktif</div><div class="display-6">{{ total_dokter }}</div></div>
+      <i class="bi bi-person-badge stat-icon"></i>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-warning shadow-sm"><div class="card-body d-flex justify-content-between align-items-center">
+      <div><div>Kunjungan Hari Ini</div><div class="display-6">{{ kunjungan_hari_ini }}</div></div>
+      <i class="bi bi-calendar-check stat-icon"></i>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-info shadow-sm"><div class="card-body d-flex justify-content-between align-items-center">
+      <div><div>Total Rekam Medis</div><div class="display-6">{{ total_rekam }}</div></div>
+      <i class="bi bi-clipboard2-pulse stat-icon"></i>
+    </div></div>
+  </div>
+</div>
+
+<div class="mb-3">
+  <a href="{% url 'pasien_create' %}" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Pasien Baru</a>
+  <a href="{% url 'rekam_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Rekam Medis Baru</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white"><strong>5 Rekam Medis Terbaru</strong></div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Tanggal</th><th>Pasien</th><th>Dokter</th><th>Diagnosa</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in rekam_terbaru %}
+        <tr>
+          <td>{{ r.tanggal_kunjungan|date:'d/m/Y H:i' }}</td>
+          <td>{{ r.pasien.nama }}</td>
+          <td>{{ r.dokter.nama }}</td>
+          <td>{{ r.diagnosa|truncatechars:50 }}</td>
+          <td><a href="{% url 'rekam_detail' r.pk %}" class="btn btn-sm btn-outline-primary">Detail</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Belum ada rekam medis.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

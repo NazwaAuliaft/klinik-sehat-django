@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ view.judul }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white"><h5 class="mb-0">{{ view.judul }}</h5></div>
+  <form method="post" class="card-body">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="row">
+      {% for field in form %}
+        <div class="{% if field.name == 'alamat' %}col-12{% else %}col-md-6{% endif %} mb-3">
+          {% if field.name == 'aktif' %}
+            <div class="form-check mt-4">
+              {{ field }}
+              <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+          {% else %}
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          {% endif %}
+          {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+    <a href="{{ view.success_url }}" class="btn btn-secondary">Batal</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Master Dokter{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-person-badge"></i> Master Dokter</h4>
+  <a href="{% url 'dokter_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Dokter</a>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari kode, nama, atau spesialis...">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-outline-primary">Cari</button>
+        <a href="{% url 'dokter_list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+          <tr><th>No</th><th>Kode</th><th>Nama</th><th>Spesialis</th><th>Jadwal</th><th>Status</th><th class="text-end">Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% for d in object_list %}
+          <tr>
+            <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+            <td>{{ d.kode }}</td>
+            <td>{{ d.nama }}</td>
+            <td>{{ d.spesialis }}</td>
+            <td>{{ d.jadwal_praktik|default:'-' }}</td>
+            <td>{% if d.aktif %}<span class="badge text-bg-success">Aktif</span>{% else %}<span class="badge text-bg-secondary">Nonaktif</span>{% endif %}</td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'dokter_update' d.pk %}" class="btn btn-sm btn-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'dokter_delete' d.pk %}" class="btn btn-sm btn-danger" title="Hapus"><i class="bi bi-trash"></i></a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-3">Data dokter tidak ditemukan.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'klinik/_pagination.html' %}
+  </div>
+</div>
+{% endblock %}

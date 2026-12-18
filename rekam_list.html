@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Rekam Medis & Resep{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-clipboard2-pulse"></i> Rekam Medis &amp; Resep</h4>
+  <a href="{% url 'rekam_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Rekam Medis</a>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari pasien, No. RM, dokter, atau diagnosa...">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-outline-primary">Cari</button>
+        <a href="{% url 'rekam_list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+          <tr><th>No</th><th>Tanggal</th><th>Pasien</th><th>Dokter</th><th>Diagnosa</th><th class="text-end">Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% for r in object_list %}
+          <tr>
+            <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+            <td>{{ r.tanggal_kunjungan|date:'d/m/Y H:i' }}</td>
+            <td>{{ r.pasien.no_rm }} - {{ r.pasien.nama }}</td>
+            <td>{{ r.dokter.nama }}</td>
+            <td>{{ r.diagnosa|truncatechars:40 }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'rekam_detail' r.pk %}" class="btn btn-sm btn-info" title="Detail & cetak"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'rekam_update' r.pk %}" class="btn btn-sm btn-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'rekam_delete' r.pk %}" class="btn btn-sm btn-danger" title="Hapus"><i class="bi bi-trash"></i></a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">Belum ada rekam medis.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'klinik/_pagination.html' %}
+  </div>
+</div>
+{% endblock %}

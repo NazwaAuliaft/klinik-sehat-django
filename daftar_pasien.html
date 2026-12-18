@@ -1,0 +1,47 @@
+{% extends 'klinik/base.html' %}
+{% block title %}Daftar Pasien{% endblock %}
+{% block content %}
+    <div class="page-header">
+        <h1>Daftar Pasien</h1>
+        <a class="btn btn-success" href="{% url 'tambah_pasien' %}">+ Tambah</a>
+    </div>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari No. RM, nama, atau alamat">
+        <button type="submit">Cari</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No. RM</th>
+                <th>Nama</th>
+                <th>JK</th>
+                <th>Tanggal Lahir</th>
+                <th>No. HP</th>
+                <th>Alamat</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pasien_list %}
+            <tr>
+                <td>{{ p.no_rm }}</td>
+                <td>{{ p.nama }}</td>
+                <td>{{ p.get_jenis_kelamin_display }}</td>
+                <td>{{ p.tanggal_lahir|default:"-" }}</td>
+                <td>{{ p.no_hp|default:"-" }}</td>
+                <td>{{ p.alamat|default:"-" }}</td>
+                <td class="actions">
+                    <a class="btn btn-warning" href="{% url 'edit_pasien' p.pk %}">Ubah</a>
+                    <a class="btn btn-danger" href="{% url 'hapus_pasien' p.pk %}">Hapus</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">Data pasien tidak ditemukan.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

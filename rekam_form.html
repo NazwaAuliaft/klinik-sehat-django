@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ view.judul }}{% endblock %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white"><h5 class="mb-0">{{ view.judul }}</h5></div>
+    <div class="card-body">
+      {{ form.non_field_errors }}
+      <div class="row">
+        {% for field in form %}
+          <div class="{% if field.name == 'keluhan' or field.name == 'diagnosa' or field.name == 'tindakan' or field.name == 'catatan' %}col-12{% else %}col-md-4{% endif %} mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-capsule"></i> Resep Obat</h5>
+      <button type="button" id="add-row" class="btn btn-sm btn-success"><i class="bi bi-plus"></i> Tambah Baris</button>
+    </div>
+    <div class="card-body">
+      {{ formset.management_form }}
+      {{ formset.non_form_errors }}
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr><th>Nama Obat</th><th style="width:15%">Dosis</th><th style="width:10%">Jumlah</th><th>Aturan Pakai</th><th style="width:8%">Hapus</th></tr>
+          </thead>
+          <tbody id="resep-body">
+            {% for f in formset %}
+            <tr>
+              <td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.nama_obat }}{{ f.nama_obat.errors }}</td>
+              <td>{{ f.dosis }}{{ f.dosis.errors }}</td>
+              <td>{{ f.jumlah }}{{ f.jumlah.errors }}</td>
+              <td>{{ f.aturan_pakai }}{{ f.aturan_pakai.errors }}</td>
+              <td class="text-center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="form-text">Baris yang dibiarkan kosong akan diabaikan. Centang “Hapus” untuk membuang obat yang sudah tersimpan.</div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+  <a href="{{ view.success_url }}" class="btn btn-secondary">Batal</a>
+</form>
+
+<template id="empty-form">
+  <tr>
+    <td>{% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}{{ formset.empty_form.nama_obat }}</td>
+    <td>{{ formset.empty_form.dosis }}</td>
+    <td>{{ formset.empty_form.jumlah }}</td>
+    <td>{{ formset.empty_form.aturan_pakai }}</td>
+    <td></td>
+  </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('add-row').addEventListener('click', function () {
+    const total = document.getElementById('id_{{ formset.prefix }}-TOTAL_FORMS');
+    const index = parseInt(total.value);
+    const html = document.getElementById('empty-form').innerHTML.replace(/__prefix__/g, index);
+    document.getElementById('resep-body').insertAdjacentHTML('beforeend', html);
+    total.value = index + 1;
+  });
+</script>
+{% endblock %}

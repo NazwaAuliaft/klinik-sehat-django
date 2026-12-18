@@ -1,0 +1,66 @@
+{% extends 'klinik/base.html' %}
+{% block title %}Daftar Kunjungan{% endblock %}
+{% block content %}
+    <div class="page-header">
+        <h1>Daftar Kunjungan</h1>
+        <a class="btn btn-success" href="{% url 'tambah_kunjungan' %}">+ Tambah</a>
+    </div>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari No. RM, nama pasien, keluhan, atau diagnosis">
+        <button type="submit">Cari</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pasien</th>
+                    <th>Keluhan</th>
+                    <th>Diagnosis</th>
+                    <th>Status</th>
+                    <th>Tindakan &amp; Biaya</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kunjungan_list %}
+                <tr>
+                    <td>{{ k.tanggal_kunjungan|date:"d M Y, H:i" }}</td>
+                    <td>{{ k.pasien.no_rm }} - {{ k.pasien.nama_lengkap|default:"-" }}</td>
+                    <td>{{ k.keluhan_utama|default:"-" }}</td>
+                    <td>{{ k.diagnosis|default:"-" }}</td>
+                    <td>{{ k.get_status_display }}</td>
+                    <td>
+                        {% if k.tindakan.all %}
+                            <ul style="margin: 0; padding-left: 18px;">
+                                {% for t in k.tindakan.all %}
+                                    <li>
+                                        {{ t.nama_tindakan }} (Rp {{ t.biaya|floatformat:0 }})
+                                        <a href="{% url 'hapus_tindakan' t.pk %}" style="color: #dc3545; font-size: 12px; margin-left: 4px;">Hapus</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <div style="margin-top: 6px;">
+                                <strong>Total: Rp {{ k.total_biaya|default:0|floatformat:0 }}</strong>
+                            </div>
+                        {% else %}
+                            <span>-</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions">
+                        <a class="btn" href="{% url 'tambah_tindakan' k.pk %}">+ Tindakan</a>
+                        <a class="btn btn-warning" href="{% url 'edit_kunjungan' k.pk %}">Ubah</a>
+                        <a class="btn btn-danger" href="{% url 'hapus_kunjungan' k.pk %}">Hapus</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">Data kunjungan tidak ditemukan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

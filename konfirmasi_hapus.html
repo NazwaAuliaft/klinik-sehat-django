@@ -1,0 +1,25 @@
+{% extends 'klinik/base.html' %}
+
+{% block title %}Konfirmasi Hapus - Aplikasi Data Klinik{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Konfirmasi Hapus</h1>
+    </div>
+
+    <p>Apakah Anda yakin ingin menghapus <strong>{{ objek }}</strong>?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="actions">
+            <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+            {% if kembali_url == 'daftar_pasien' %}
+                <a class="btn btn-secondary" href="{% url 'daftar_pasien' %}">Batal</a>
+            {% elif kembali_url == 'daftar_kunjungan' %}
+                <a class="btn btn-secondary" href="{% url 'daftar_kunjungan' %}">Batal</a>
+            {% else %}
+                <a class="btn btn-secondary" href="{% url 'beranda' %}">Batal</a>
+            {% endif %}
+        </div>
+    </form>
+{% endblock %}

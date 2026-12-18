@@ -1,0 +1,39 @@
+{% extends 'klinik/base.html' %}
+{% block title %}Beranda Klinik{% endblock %}
+{% block content %}
+    <h1>Sistem Informasi Klinik</h1>
+    <p>Total Pasien: <strong>{{ total_pasien }}</strong></p>
+    <p>Total Kunjungan: <strong>{{ total_kunjungan }}</strong></p>
+    <p class="actions">
+        <a class="btn" href="{% url 'tambah_pasien' %}">+ Tambah Pasien</a>
+        <a class="btn" href="{% url 'tambah_kunjungan' %}">+ Tambah Kunjungan</a>
+    </p>
+
+    <h2>Kunjungan Terbaru</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pasien</th>
+                    <th>Keluhan</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kunjungan_terbaru %}
+                <tr>
+                    <td>{{ k.tanggal_kunjungan|date:"d M Y, H:i" }}</td>
+                    <td>{{ k.pasien.no_rm }} - {{ k.pasien.nama_lengkap|default:"-" }}</td>
+                    <td>{{ k.keluhan_utama|default:"-" }}</td>
+                    <td>{{ k.get_status_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Belum ada data kunjungan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Konfirmasi Hapus{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-danger">
+  <div class="card-body">
+    <h5 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Konfirmasi Hapus</h5>
+    <p>Apakah Anda yakin ingin menghapus data <strong>{{ object }}</strong>? Tindakan ini tidak dapat dibatalkan.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+      <a href="{{ view.success_url }}" class="btn btn-secondary">Batal</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
